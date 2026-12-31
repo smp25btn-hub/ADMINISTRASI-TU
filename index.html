@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Persuratan SMP Negeri 25 Buton</title>
+<style>
+:root{--biru:#14528a;--kuning:#f2c500;--latar:#eef2f6;--kertas:#fff;--teks:#17222d;--garis:#c9d3dd}
+@media(prefers-color-scheme:dark){:root{--latar:#111a23;--kertas:#19242f;--teks:#e8eef4;--garis:#354555;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--latar);color:var(--teks);font:16px/1.5 system-ui,sans-serif}
+header{background:var(--biru);color:#fff;border-bottom:5px solid var(--kuning);padding:16px 20px}
+header h1{margin:0;font:700 1.35rem Georgia,serif}
+header p{margin:0;font-size:.9rem}
+main{max-width:1100px;margin:auto;padding:16px;display:grid;gap:16px;grid-template-columns:260px 1fr}
+nav:empty{display:none}nav:empty+section{grid-column:1/-1;width:100%;max-width:420px;margin:24px auto}
+nav{display:flex;flex-direction:column;gap:4px;align-self:start}
+button,input,textarea{font:inherit;border-radius:6px}
+button{cursor:pointer;border:1px solid var(--garis);background:var(--kertas);color:var(--teks);padding:10px 14px;text-align:left}
+nav button[aria-current=true],.utama{background:var(--biru);border-color:var(--biru);color:#fff}
+section{background:var(--kertas);border:1px solid var(--garis);border-radius:8px;padding:20px;min-width:0}
+h2{margin:0 0 12px;font:700 1.2rem Georgia,serif}
+form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-size:.9rem}
+.lebar{grid-column:1/-1}
+input,textarea{width:100%;padding:10px;border:1px solid var(--garis);background:transparent;color:inherit}
+:focus-visible{outline:3px solid var(--kuning)}
+#status{min-height:1.5em;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+td{border-top:1px solid var(--garis);padding:8px;vertical-align:top;overflow-wrap:anywhere}
+a{color:inherit}
+@media(max-width:720px){main{grid-template-columns:minmax(0,1fr);padding:10px}nav{flex-direction:row;overflow-x:auto}nav button{white-space:nowrap}form{grid-template-columns:1fr}.utama{width:100%;text-align:center}}
+</style>
+</head>
+<body>
+<header><h1>Persuratan SMP Negeri 25 Buton</h1><p>Buat surat, unduh PDF, dan catat di buku agenda</p></header>
+<main>
+<nav id="menu"></nav>
+<section>
+<h2 id="judul">Login admin</h2>
+<form id="masuk"><label class="lebar">Nama pengguna<input id="user" autocomplete="username" required></label><label class="lebar">Kata sandi<input id="sandi" type="password" autocomplete="current-password" required></label><button class="utama">Masuk</button></form>
+<form id="isi" hidden></form>
+<p id="status" role="status"></p>
+<div id="hasil"></div>
+</section>
+</main>
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbzwJEI5H7HoY4scy5AIP5fXChs13SKOQfd5pTzEJS17e4BQzqYCc4xW-oCZyFfcJaxdgw/exec';
+const MENU = {siswa:'Aktif Belajar',mengajar:'Aktif Mengajar',tugas:'Tugas Non SPPD',absen:'Tidak Absen',undangan:'Undangan',berita:'Berita Acara',hadir:'Daftar Hadir',notulen:'Notulen',arsip:'Buku Agenda'};
+const $ = id => document.getElementById(id);
+let token = '', jenis = '', sibuk = false;
+
+async function api(aksi, data) {
+  const r = await fetch(API, {method:'POST', body:JSON.stringify({token, aksi, ...data})});
+  const j = await r.json();
+  if (!j.ok) {
+    if (j.pesan.startsWith('Sesi berakhir')) { try { sessionStorage.removeItem('token'); } catch (e) {} setTimeout(() => location.reload(), 1500); }
+    throw new Error(j.pesan);
+  }
+  return j.data;
+}
+function el(tag, props, ...anak) {
+  const e = Object.assign(document.createElement(tag), props);
+  e.append(...anak);
+  return e;
+}
+async function jalankan(pesan, kerja) {
+  if (sibuk) return;
+  sibuk = true;
+  $('status').textContent = pesan;
+  try { await kerja(); }
+  catch (e) { $('status').textContent = 'Gagal: ' + e.message; }
+  sibuk = false;
+}
+function tampilkanMenu() {
+  $('masuk').hidden = true;
+  $('menu').replaceChildren();
+  for (const [k, v] of Object.entries(MENU)) $('menu').append(el('button', {textContent:v, onclick:ev => buka(k, ev.target)}));
+  $('menu').append(el('button', {textContent:'Keluar', onclick:keluar}));
+  $('judul').textContent = 'Pilih jenis surat';
+  $('status').textContent = '';
+}
+async function keluar() {
+  try { await api('logout'); } catch (e) {}
+  try { sessionStorage.removeItem('token'); } catch (e) {}
+  location.reload();
+}
+$('masuk').onsubmit = e => {
+  e.preventDefault();
+  jalankan('Memeriksa akun…', async () => {
+    token = await api('login', {user:$('user').value.trim(), sandi:$('sandi').value});
+    try { sessionStorage.setItem('token', token); } catch (e) {}
+    $('sandi').value = '';
+    tampilkanMenu();
+  });
+};
+try { token = sessionStorage.getItem('token') || ''; } catch (e) {}
+
+function buka(k, tombol) {
+  if (sibuk) return;
+  jalankan('Memuat…', async () => {
+    jenis = '';
+    $('isi').hidden = true; $('isi').replaceChildren(); $('hasil').replaceChildren();
+    document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-current', b === tombol));
+    $('judul').textContent = MENU[k];
+    if (k === 'arsip') {
+      const baris = await api('arsip');
+      $('hasil').append(el('table', {}, ...baris.map(r => el('tr', {},
+        el('td', {textContent:r[0]}), el('td', {textContent:[r[1], r[2], r[3]].filter(Boolean).join(', ')}),
+        el('td', {}, el('a', {href:r[4], target:'_blank', textContent:'Buka PDF'}))))));
+      $('status').textContent = baris.length ? '' : 'Belum ada surat. Buat surat pertama dari menu.';
+      return;
+    }
+    const kolom = await api('kolom', {jenis:k});
+    jenis = k;
+    susun(kolom);
+    $('status').textContent = '';
+  });
+}
+
+function input(nama, tipe, label) {
+  const i = el(tipe === 'textarea' ? 'textarea' : 'input', {name:nama});
+  if (tipe === 'textarea') i.rows = 4; else i.type = tipe;
+  return el('label', {className:tipe === 'textarea' ? 'lebar' : ''}, label || nama, i);
+}
+function susun(kolom) {
+  const f = $('isi'), peserta = /^(Nama|Jabatan) \d+$/;
+  const pecahTanggal = kolom.includes('Tanggal') && kolom.includes('Bulan');
+  if (pecahTanggal) f.append(input('_tgl', 'date', 'Tanggal kegiatan'));
+  for (const k of kolom) {
+    if (peserta.test(k) || (pecahTanggal && ['Hari','Tanggal','Bulan','Tahun'].includes(k))) continue;
+    if (k === 'Hari' && kolom.includes('Tanggal Acara')) continue;
+    const tipe = /^Tanggal (?!Lahir$)|^Tanggal Lahir$/.test(k) ? 'date'
+      : /Uraian|Hasil|Kesimpulan|Pembukaan|Keperluan|Alamat|Agenda|Tindak/.test(k) ? 'textarea' : 'text';
+    f.append(input(k, tipe, k === 'Nomor Surat' ? 'Nomor surat (kosongkan agar otomatis)' : k));
+  }
+  if (kolom.some(k => peserta.test(k))) {
+    f.append(input('_peserta', 'textarea', 'Peserta, satu per baris: Nama | Jabatan (maksimal 28)'));
+    const t = f.elements._peserta;
+    t.rows = 12;
+    try { t.value = localStorage.getItem('peserta') || ''; } catch (e) {}
+  }
+  f.append(el('button', {className:'utama lebar', textContent:'Buat PDF'}));
+  f.hidden = false;
+}
+
+$('isi').onsubmit = e => {
+  e.preventDefault();
+  const d = Object.fromEntries(new FormData($('isi')));
+  const fmt = (s, o) => s ? new Date(s + 'T00:00').toLocaleDateString('id-ID', o) : '';
+  const panjang = {day:'2-digit', month:'long', year:'numeric'};
+  if (d._tgl) Object.assign(d, {Hari:fmt(d._tgl,{weekday:'long'}), Tanggal:fmt(d._tgl,{day:'2-digit'}), Bulan:fmt(d._tgl,{month:'long'}), Tahun:fmt(d._tgl,{year:'numeric'})});
+  if (d['Tanggal Acara']) d.Hari = fmt(d['Tanggal Acara'], {weekday:'long'});
+  for (const i of $('isi').querySelectorAll('input[type=date]')) if (i.name !== '_tgl') d[i.name] = fmt(i.value, panjang);
+  for (const k in d) if (/^NIP|^NUPTK/.test(k) && !d[k]) d[k] = '-';
+  if (d._peserta !== undefined) {
+    const baris = d._peserta.split('\n').filter(x => x.trim());
+    if (baris.length > 28) { $('status').textContent = 'Peserta lebih dari 28. Kurangi daftar.'; return; }
+    baris.forEach((b, i) => { const [n, j] = b.split('|'); d['Nama ' + (i+1)] = n.trim(); d['Jabatan ' + (i+1)] = (j || '').trim(); });
+    try { localStorage.setItem('peserta', d._peserta); } catch (e) {}
+  }
+  delete d._tgl; delete d._peserta;
+  $('hasil').replaceChildren();
+  jalankan('Membuat PDF, tunggu sebentar…', async () => {
+    const h = await api('buat', {jenis, isian:d});
+    const bytes = Uint8Array.from(atob(h.pdf), c => c.charCodeAt(0));
+    const url = URL.createObjectURL(new Blob([bytes], {type:'application/pdf'}));
+    $('hasil').append(el('a', {href:url, download:h.nama, textContent:'Unduh ' + h.nama}));
+    $('status').textContent = 'PDF selesai dan tercatat di buku agenda. ' + h.nomor;
+  });
+};
+if (token) tampilkanMenu();
+</script>
+</body>
+</html>
