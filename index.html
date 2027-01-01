@@ -175,7 +175,17 @@ $('isi').onsubmit = e => {
     const h = await api('buat', {jenis, isian:d});
     const bytes = Uint8Array.from(atob(h.pdf), c => c.charCodeAt(0));
     const url = URL.createObjectURL(new Blob([bytes], {type:'application/pdf'}));
-    $('hasil').append(el('a', {href:url, download:h.nama, textContent:'Unduh ' + h.nama}));
+    const bingkai = el('iframe', {src:url, title:'Pratinjau surat'});
+    bingkai.style.cssText = 'width:100%;height:70vh;border:1px solid var(--line);border-radius:8px;margin-top:10px';
+    const cetak = el('button', {type:'button', textContent:'Cetak', onclick:() => {
+      try { bingkai.contentWindow.focus(); bingkai.contentWindow.print(); }
+      catch (e) { window.open(url, '_blank'); }
+    }});
+    $('hasil').append(
+      el('p', {},
+        el('a', {href:url, target:'_blank', textContent:'Buka pratinjau di tab baru'}), ' | ',
+        el('a', {href:url, download:h.nama, textContent:'Unduh ' + h.nama}), ' ', cetak),
+      bingkai);
     $('status').textContent = 'PDF selesai dan tercatat di buku agenda. ' + h.nomor;
   });
 };
