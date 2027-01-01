@@ -4,41 +4,51 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Persuratan SMP Negeri 25 Buton</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--biru:#14528a;--kuning:#f2c500;--latar:#eef2f6;--kertas:#fff;--teks:#17222d;--garis:#c9d3dd}
-@media(prefers-color-scheme:dark){:root{--latar:#111a23;--kertas:#19242f;--teks:#e8eef4;--garis:#354555;color-scheme:dark}}
+:root{--navy:#0c2a43;--navy-dark:#081d30;--sea:#12667a;--gold:#f0b43c;--gold-soft:#ffd77e;--bg:#f3f7f8;--card:#fff;--text:#1b2b38;--muted:#566b7a;--line:#d9e4e8;color-scheme:light}
 *{box-sizing:border-box}
-body{margin:0;background:var(--latar);color:var(--teks);font:16px/1.5 system-ui,sans-serif}
-header{background:var(--biru);color:#fff;border-bottom:5px solid var(--kuning);padding:16px 20px}
-header h1{margin:0;font:700 1.35rem Georgia,serif}
-header p{margin:0;font-size:.9rem}
-main{max-width:1100px;margin:auto;padding:16px;display:grid;gap:16px;grid-template-columns:260px 1fr}
-nav:empty{display:none}nav:empty+section{grid-column:1/-1;width:100%;max-width:420px;margin:24px auto}
-nav{display:flex;flex-direction:column;gap:4px;align-self:start}
-button,input,textarea{font:inherit;border-radius:6px}
-button{cursor:pointer;border:1px solid var(--garis);background:var(--kertas);color:var(--teks);padding:10px 14px;text-align:left}
-nav button[aria-current=true],.utama{background:var(--biru);border-color:var(--biru);color:#fff}
-section{background:var(--kertas);border:1px solid var(--garis);border-radius:8px;padding:20px;min-width:0}
-h2{margin:0 0 12px;font:700 1.2rem Georgia,serif}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 'Plus Jakarta Sans','Segoe UI',Arial,sans-serif}
+.topbar{background:var(--navy-dark);color:#c5d5e0;font-size:12px;padding:8px 16px;display:flex;flex-wrap:wrap;justify-content:center;gap:2px 24px;text-align:center}
+.topbar a{color:var(--gold-soft);text-decoration:none}
+.hero{background:linear-gradient(120deg,var(--navy),var(--sea));color:#fff;padding:32px 20px 68px;text-align:center}
+.pill{color:var(--gold-soft);font-weight:700;font-size:12.5px;letter-spacing:.4px;margin-bottom:6px}
+.hero h1{margin:0 0 6px;font-size:clamp(24px,5vw,34px);line-height:1.15;letter-spacing:-.5px}
+.hero p{margin:0 auto;max-width:480px;color:#dcebf0;font-size:13.5px}
+main{max-width:1100px;margin:-42px auto 0;padding:0 14px 36px;position:relative;display:grid;gap:16px;grid-template-columns:250px minmax(0,1fr)}
+nav,section{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 16px 40px #0c2a4320}
+nav{display:flex;flex-direction:column;gap:6px;align-self:start;padding:12px}
+nav:empty{display:none}nav:empty+section{grid-column:1/-1;width:100%;max-width:560px;margin:0 auto}
+section{padding:24px 20px;min-width:0}
+section::before{content:"";display:block;width:44px;height:4px;background:var(--gold);border-radius:2px;margin:0 auto 12px}
+h2{margin:0 0 14px;text-align:center;font-size:1.2rem;color:var(--navy)}
+button,input,textarea{font:inherit;border-radius:8px}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--navy);font-weight:700;padding:10px 14px;text-align:left}
+button:hover{border-color:var(--sea)}
+nav button[aria-current=true],.utama{background:linear-gradient(120deg,var(--navy),var(--sea));border-color:var(--sea);color:#fff}
+nav button:last-child{color:#991b1b;border-color:#fca5a5}
+.utama{text-align:center;padding:13px}
 form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-label{display:block;font-size:.9rem}
+label{display:block;font-size:13px;font-weight:700;color:var(--navy)}
 .lebar{grid-column:1/-1}
-input,textarea{width:100%;padding:10px;border:1px solid var(--garis);background:transparent;color:inherit}
-:focus-visible{outline:3px solid var(--kuning)}
-#status{min-height:1.5em;margin:12px 0}
-table{width:100%;border-collapse:collapse;font-size:.9rem}
-td{border-top:1px solid var(--garis);padding:8px;vertical-align:top;overflow-wrap:anywhere}
-a{color:inherit}
-@media(max-width:720px){main{grid-template-columns:minmax(0,1fr);padding:10px}nav{flex-direction:row;overflow-x:auto}nav button{white-space:nowrap}form{grid-template-columns:1fr}.utama{width:100%;text-align:center}}
+input,textarea{display:block;width:100%;margin-top:5px;padding:10px 12px;border:1px solid var(--line);background:#fff;color:var(--text);font-weight:400}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#status{min-height:1.5em;margin:12px 0;color:var(--sea);font-weight:600;text-align:center}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+td{border-top:1px solid var(--line);padding:8px;vertical-align:top;overflow-wrap:anywhere}
+a{color:var(--sea);font-weight:700}
+@media(max-width:720px){main{grid-template-columns:minmax(0,1fr);padding:0 10px 24px}nav{flex-direction:row;overflow-x:auto}nav button{white-space:nowrap}form{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<header><h1>Persuratan SMP Negeri 25 Buton</h1><p>Buat surat, unduh PDF, dan catat di buku agenda</p></header>
+<div class="topbar"><span>Kec. Kapontori, Kab. Buton, Sulawesi Tenggara 93755</span><span>Email: <a href="mailto:smpn25btn@gmail.com">smpn25btn@gmail.com</a></span></div>
+<header class="hero"><div class="pill">SMP Negeri 25 Buton • Tahun Pelajaran 2026/2027</div><h1>Persuratan Digital</h1><p>Buat surat, unduh PDF, dan catat di buku agenda</p></header>
 <main>
 <nav id="menu"></nav>
 <section>
 <h2 id="judul">Login admin</h2>
-<form id="masuk"><label class="lebar">Nama pengguna<input id="user" autocomplete="username" required></label><label class="lebar">Kata sandi<input id="sandi" type="password" autocomplete="current-password" required></label><button class="utama">Masuk</button></form>
+<form id="masuk"><label class="lebar">Nama pengguna<input id="user" autocomplete="username" required></label><label class="lebar">Kata sandi<input id="sandi" type="password" autocomplete="current-password" required></label><button class="utama lebar">Masuk</button></form>
 <form id="isi" hidden></form>
 <p id="status" role="status"></p>
 <div id="hasil"></div>
